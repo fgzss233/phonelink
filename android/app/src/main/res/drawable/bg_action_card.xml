@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 动作卡（旋转）按压反馈：按住=accent 亮态（bg_bigcard_on），松手即回常态（bg_bigcard） -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true" android:drawable="@drawable/bg_bigcard_on" />
+    <item android:drawable="@drawable/bg_bigcard" />
+</selector>

@@ -1,0 +1,36 @@
+# ===== 构建产物 =====
+[Bb]in/
+[Oo]bj/
+release/
+*.log
+*.log.old
+
+# ===== Android / Gradle =====
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+*.keystore
+!gradle/wrapper/gradle-wrapper.jar
+
+# ===== 安装器：重型载荷与输出不入库（组件按 README 指引下载放置）=====
+pc/installer/build/
+pc/installer/output/
+pc/installer/vdd/
+pc/installer/vbcable/
+pc/tools/
+
+# ===== IDE / 系统杂项 =====
+.vs/
+.idea/
+*.user
+.DS_Store
+Thumbs.db
+
+# ===== 内部工作文档不入库 =====
+docs/plans/
+pc/docs/plans/
+.mimosa/
+.design/
+.taste-skill/

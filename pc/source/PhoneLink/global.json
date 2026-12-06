@@ -1,0 +1,9 @@
+{
+  // SDK 钉 8.0.427：SDK 10 的 Roslyn 在 Win10 19045 触发 CET 崩溃
+  //（"Your Windows doesn't fully support CET"）。升级 SDK 须先验证
+  // DOTNET_CETCompat=0 或补齐 Windows 更新。
+  "sdk": {
+    "version": "8.0.427",
+    "rollForward": "latestFeature"
+  }
+}

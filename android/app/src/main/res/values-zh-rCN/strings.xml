@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 主界面 -->
+    <string name="app_name">PhoneLink</string>
+    <string name="btn_camera">摄像头</string>
+    <string name="btn_mic">麦克风</string>
+    <string name="btn_torch">闪光灯</string>
+    <string name="btn_lens">换镜头</string>
+    <string name="btn_rotate">旋转</string>
+    <string name="toast_rotate_default">已设为默认角度 %1$d°</string>
+    <string name="toast_camera_background_retry">后台开启相机受限，已自动切回应用界面恢复一次</string>
+    <string name="toast_service_reconnecting">服务正在重连，请稍后再点</string>
+    <string name="state_on">开启</string>
+    <string name="state_off">关闭</string>
+    <string name="lens_back">后置</string>
+    <string name="lens_front">前置</string>
+    <string name="row_speaker">喇叭外放</string>
+    <string name="card_control">控制</string>
+
+    <!-- 顶行 / 视频舞台 -->
+    <string name="streaming_active">推流中 · PC 已接入</string>
+    <string name="ctrl_starting">启动中…</string>
+    <string name="waiting_pc">等待 PC 接入</string>
+    <string name="pc_connected">PC 已接入</string>
+    <string name="streaming_fps">推流中 · %1$d fps</string>
+    <string name="display_waiting">等待 PC 画面…</string>
+    <string name="btn_control">控制手机</string>
+    <string name="btn_screen">副屏模式</string>
+
+
+    <!-- 杂项 -->
+    <string name="toast_notification_disabled">需要通知权限推流服务才能正常运行</string>
+    <string name="toast_mic_denied">麦克风权限被拒绝，音频推流已停用</string>
+    <string name="dialog_permissions_title">需要权限</string>
+    <string name="dialog_permissions_message">推流服务需要相机和通知权限才能运行，请在应用设置中开启。</string>
+    <string name="action_settings">设置</string>
+    <string name="cd_exit_app">退出应用</string>
+    <string name="prompt_screen_overlay">副屏需要在系统设置里授予"显示在其他应用上层"权限，授权后从 PC 端重试。</string>
+
+    <!-- 前台服务通知 -->
+    <string name="notif_channel_alerts">PhoneLink 提醒</string>
+    <string name="notif_channel_name">推流服务</string>
+    <string name="notif_title_streaming">PhoneLink</string>
+    <string name="notif_text_running">推流服务正在后台运行</string>
+</resources>

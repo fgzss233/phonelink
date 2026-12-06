@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <!-- 托盘图标（NotifyIcon）与 System.Drawing 截图仍在用 WinForms 面 -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Server GC + DATAS 自适应堆：按负载动态缩堆省内存（.NET 8 可选/.NET 9 默认）；
+         帧路径时延劣化时回退=删 DATAS 行保留 ServerGC，或加 System.GC.HeapHardLimitPercent 护栏 -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <AssemblyName>PhoneLink</AssemblyName>
+    <RootNamespace>PhoneLink</RootNamespace>
+    <!-- 版本单一来源：设置页"关于"显示 + 发版对齐 -->
+    <Version>1.0.0</Version>
+    <!-- 发布只保留中文卫星资源：cs/de/es 等语言文件夹不进产物（界面为自绘中文，其余语言无用） -->
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+    <!-- exe/托盘图标；ico 缺失=启动失败 -->
+    <ApplicationIcon>Assets\appicon-4a8ad6.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="Vortice.Direct3D11" Version="3.6.2" />
+    <!-- WIC 包装类型（Vortice.Wic 命名空间）随 Direct2D1 包分发，无独立包 -->
+    <PackageReference Include="Vortice.Direct2D1" Version="3.6.2" />
+    <!-- MediaFoundation：副屏 NV12 编码（与既有 Vortice 同版本线） -->
+    <PackageReference Include="Vortice.MediaFoundation" Version="3.6.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\unitycapture\UnityCapturePlugin64.dll" Link="UnityCapturePlugin.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\unitycapture\UnityCaptureFilter64.dll" Link="UnityCaptureFilter64.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- 打包字体：正文 Public Sans，数字/状态值 JetBrains Mono（OFL 授权）；中文字形由 WPF 全局回退（雅黑）补齐。
+       只打实际使用的字重（400/500/600）；700 与 Mono-600 无使用者不入包 -->
+  <ItemGroup>
+    <Resource Include="Assets\Fonts\PublicSans-400.ttf"/>
+    <Resource Include="Assets\Fonts\PublicSans-500.ttf"/>
+    <Resource Include="Assets\Fonts\PublicSans-600.ttf"/>
+    <Resource Include="Assets\Fonts\JetBrainsMono-400.ttf"/>
+    <Resource Include="Assets\Fonts\JetBrainsMono-500.ttf"/>
+  </ItemGroup>
+
+  <!-- 标题栏左上图标：桌面图标 ICO 的 256px 帧（与桌面/任务栏同源） -->
+  <ItemGroup>
+    <Resource Include="Assets\appicon-titlebar.png"/>
+  </ItemGroup>
+
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.DATAS" Value="true" />
+  </ItemGroup>
+
+</Project>

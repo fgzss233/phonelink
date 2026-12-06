@@ -1,0 +1,209 @@
+{
+  "_schema": "golden 测试向量。三类：framing（帧格式字节级）、handshake（握手串）、control（控制通道 JSON）。",
+  "_framing_fields": "hex=完整帧字节（含 13B 头）；expect_len=帧总长字段值；expect_type=类型字节；expect_pts=PTS（音视频通道=纳秒，喇叭/副屏=微秒）；payload_hex_tail=载荷末 4 字节（抽查）；expect_parse_ok=应可解析",
+  "_control_fields": "line=一行 JSON；kind=command|event|ack；expect_id=命令 id；expect_event=事件名；expect_parse_ok=应可解析",
+  "framing": [
+    {
+      "name": "audio-pcm-min",
+      "hex": "0000000D020000000000000001",
+      "expect_len": 13,
+      "expect_type": 2,
+      "expect_pts": 1,
+      "payload_hex_tail": "",
+      "expect_parse_ok": true
+    },
+    {
+      "name": "video-jpeg-typical",
+      "hex": "00000012010000000000000007FFD8FFDB00",
+      "expect_len": 18,
+      "expect_type": 1,
+      "expect_pts": 7,
+      "payload_hex_tail": "ffd8ffdb00",
+      "expect_parse_ok": true
+    },
+    {
+      "name": "speaker-pcm-48k",
+      "hex": "00000015040000000000000003534900000000534900000000",
+      "expect_len": 21,
+      "expect_type": 4,
+      "expect_pts": 3,
+      "payload_hex_tail": "534900000000",
+      "expect_parse_ok": true
+    },
+    {
+      "name": "screen-h264",
+      "hex": "0000000E050000000000000009AB",
+      "expect_len": 14,
+      "expect_type": 5,
+      "expect_pts": 9,
+      "payload_hex_tail": "ab",
+      "expect_parse_ok": true
+    },
+    {
+      "name": "illegal-too-small",
+      "hex": "000000080100000000000001",
+      "expect_len": 8,
+      "expect_type": 1,
+      "expect_pts": 1,
+      "payload_hex_tail": "",
+      "expect_parse_ok": false
+    },
+    {
+      "name": "illegal-too-large",
+      "hex": "008000020100000000000000ABCD",
+      "expect_len": 8388610,
+      "expect_type": 1,
+      "expect_pts": 0,
+      "payload_hex_tail": "abcd",
+      "expect_parse_ok": false
+    }
+  ],
+  "handshake": [
+    {
+      "name": "merge-audio",
+      "out": "PhoneLink1",
+      "reply": "PhoneLink2"
+    },
+    {
+      "name": "merge-video",
+      "out": "PhoneLink1",
+      "reply": "PhoneLink2"
+    },
+    {
+      "name": "control",
+      "out": "PhoneLink3",
+      "reply": "PhoneLink4"
+    },
+    {
+      "name": "speaker",
+      "out": "PhoneLink5",
+      "reply": "PhoneLink6"
+    },
+    {
+      "name": "screen",
+      "out": "PhoneLink7",
+      "reply": "PhoneLink8"
+    }
+  ],
+  "control": [
+    {
+      "name": "hello",
+      "line": "{\"v\":1,\"hello\":{\"proto\":1,\"lens\":[{\"id\":\"1\",\"facing\":\"front\",\"label\":\"front\",\"flash\":false}],\"state\":{\"camera\":true,\"mic\":false,\"torch\":false,\"lens\":\"1\",\"rotate\":270,\"speaker\":false,\"screen\":false,\"battery\":{\"level\":80,\"charging\":false},\"thermal\":1}}}",
+      "kind": "event",
+      "expect_event": "hello",
+      "expect_parse_ok": true
+    },
+    {
+      "name": "state-full",
+      "line": "{\"v\":1,\"event\":\"state\",\"camera\":true,\"mic\":true,\"torch\":false,\"lens\":\"1\",\"rotate\":90,\"battery\":{\"level\":76,\"charging\":true},\"thermal\":2,\"speaker\":false,\"screen\":false}",
+      "kind": "event",
+      "expect_event": "state",
+      "expect_parse_ok": true
+    },
+    {
+      "name": "user-snapshot",
+      "line": "{\"v\":1,\"event\":\"user\",\"camera\":false,\"mic\":true,\"speaker\":false,\"screen\":false,\"torch\":true,\"lens\":\"1\",\"rotate\":180,\"battery\":{\"level\":50,\"charging\":false},\"thermal\":0}",
+      "kind": "event",
+      "expect_event": "user",
+      "expect_parse_ok": true
+    },
+    {
+      "name": "user-screen-off",
+      "line": "{\"v\":1,\"event\":\"user\",\"camera\":false,\"mic\":false,\"speaker\":false,\"screen\":false,\"torch\":false,\"lens\":\"1\",\"rotate\":0,\"battery\":{\"level\":70,\"charging\":false},\"thermal\":0}",
+      "kind": "event",
+      "expect_event": "user",
+      "expect_parse_ok": true
+    },
+    {
+      "name": "event-health",
+      "line": "{\"v\":1,\"event\":\"health\",\"battery\":{\"level\":64,\"charging\":true},\"thermal\":3}",
+      "kind": "event",
+      "expect_event": "health",
+      "expect_parse_ok": true
+    },
+    {
+      "name": "params-snapshot",
+      "line": "{\"v\":1,\"event\":\"params\",\"params\":{\"zoom\":\"1.0\",\"exposure\":\"0\",\"focus_distance\":\"-1\",\"resolution\":\"low\",\"fps\":\"30\",\"rotate\":0}}",
+      "kind": "event",
+      "expect_event": "params",
+      "expect_parse_ok": true
+    },
+    {
+      "name": "cmd-sync",
+      "line": "{\"v\":1,\"cmd\":\"sync\",\"camera\":true,\"mic\":false,\"speaker\":true,\"torch\":false,\"lens\":\"back\",\"rotate\":0,\"id\":42}",
+      "kind": "command",
+      "expect_id": 42,
+      "expect_parse_ok": true
+    },
+    {
+      "name": "cmd-camera-set",
+      "line": "{\"v\":1,\"cmd\":\"camera.set\",\"on\":true,\"id\":47}",
+      "kind": "command",
+      "expect_id": 47,
+      "expect_parse_ok": true
+    },
+    {
+      "name": "cmd-screen-start",
+      "line": "{\"v\":1,\"cmd\":\"screen.start\",\"id\":48}",
+      "kind": "command",
+      "expect_id": 48,
+      "expect_parse_ok": true
+    },
+    {
+      "name": "cmd-cam-param-fps",
+      "line": "{\"v\":1,\"cmd\":\"cam.param\",\"key\":\"fps\",\"value\":\"24\",\"id\":49}",
+      "kind": "command",
+      "expect_id": 49,
+      "expect_parse_ok": true
+    },
+    {
+      "name": "cmd-cam-param-aec",
+      "line": "{\"v\":1,\"cmd\":\"cam.param\",\"key\":\"aec\",\"value\":\"1\",\"id\":50}",
+      "kind": "command",
+      "expect_id": 50,
+      "expect_parse_ok": true
+    },
+    {
+      "name": "cmd-probe-torch",
+      "line": "{\"v\":1,\"cmd\":\"torch.set\",\"on\":false,\"id\":43}",
+      "kind": "command",
+      "expect_id": 43,
+      "expect_parse_ok": true
+    },
+    {
+      "name": "ack-ok",
+      "line": "{\"v\":1,\"ack\":43,\"ok\":true}",
+      "kind": "ack",
+      "expect_id": 43,
+      "expect_parse_ok": true
+    },
+    {
+      "name": "ack-busy",
+      "line": "{\"v\":1,\"ack\":44,\"ok\":false}",
+      "kind": "ack",
+      "expect_id": 44,
+      "expect_parse_ok": true
+    },
+    {
+      "name": "cmd-record-set-deprecated",
+      "line": "{\"v\":1,\"cmd\":\"record.set\",\"mode\":\"video\",\"on\":true,\"id\":45}",
+      "kind": "command",
+      "expect_id": 45,
+      "expect_parse_ok": true
+    },
+    {
+      "name": "cmd-rotate-default",
+      "line": "{\"v\":1,\"cmd\":\"rotate.default\",\"id\":46}",
+      "kind": "command",
+      "expect_id": 46,
+      "expect_parse_ok": true
+    },
+    {
+      "name": "event-state-rotate",
+      "line": "{\"v\":1,\"event\":\"state\",\"camera\":true,\"mic\":true,\"torch\":false,\"lens\":\"1\",\"rotate\":270,\"battery\":{\"level\":90,\"charging\":false},\"thermal\":0,\"speaker\":false,\"screen\":false}",
+      "kind": "event",
+      "expect_event": "state",
+      "expect_parse_ok": true
+    }
+  ]
+}

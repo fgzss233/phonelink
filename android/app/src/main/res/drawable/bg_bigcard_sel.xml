@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 开关卡选择器：关态按压=亮一档反馈，开态仍由 bg_bigcard_on 承载 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true" android:drawable="@drawable/bg_bigcard_pressed" />
+    <item android:drawable="@drawable/bg_bigcard" />
+</selector>

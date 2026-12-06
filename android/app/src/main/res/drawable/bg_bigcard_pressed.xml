@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <!-- 大卡关态按压：亮一档反馈（选择器 bg_bigcard_sel 的 pressed 项） -->
+    <solid android:color="@color/line" />
+    <stroke android:width="1dp" android:color="@color/ink3" />
+    <corners android:radius="12dp" />
+</shape>

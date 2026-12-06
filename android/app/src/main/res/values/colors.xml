@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 设计令牌（与 PC 端同源） -->
+    <!-- 层级：地面 → 卡 → 浮层 -->
+    <color name="bg">#1A1B1E</color>
+    <color name="card">#212227</color>
+    <color name="card2">#2A2B31</color>
+    <color name="line">#33353B</color>
+
+    <!-- 文字三级 -->
+    <color name="ink">#F2F3F5</color>
+    <color name="ink2">#A9ABB1</color>
+    <color name="ink3">#7B7D83</color>
+
+    <!-- 强调色：默认链路蓝；青绿/琥珀备选（根变量一处切换，无应用内切换 UI） -->
+    <color name="accent">#4A8AD6</color>
+
+    <!-- 语义色（接入成功/暗态） -->
+    <color name="ok">#5FC39C</color>
+
+    <!-- 大卡开态：accent 12% 叠浮层底 / 描边 accent 45% 叠描线（预混，Android 无 color-mix） -->
+    <color name="bigk_on">#2E3646</color>
+    <color name="bigk_on_line">#3D5B81</color>
+
+    <!-- 舞台叠加件（pill/chips/链路条） scrim -->
+    <color name="scrim">#BD131519</color>
+    <color name="scrim_line">#12FFFFFF</color>
+
+    <!-- 相机关黑屏遮罩 -->
+    <color name="stage_black">#000000</color>
+    <color name="dim_dot">#3F4147</color>
+
+</resources>

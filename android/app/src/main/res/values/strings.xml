@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Main screen -->
+    <string name="app_name">PhoneLink</string>
+    <string name="btn_camera">Camera</string>
+    <string name="btn_mic">Mic</string>
+    <string name="btn_torch">Torch</string>
+    <string name="btn_lens">Lens</string>
+    <string name="btn_rotate">Rotate</string>
+    <string name="toast_rotate_default">Default angle set to %1$d°</string>
+    <string name="toast_camera_background_retry">Camera blocked in background — reopening app once to restore access</string>
+    <string name="toast_service_reconnecting">Service reconnecting — tap again in a moment</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+    <string name="lens_back">Back</string>
+    <string name="lens_front">Front</string>
+    <string name="row_speaker">Speaker</string>
+    <string name="card_control">Control</string>
+
+    <!-- Top bar / stage -->
+    <string name="streaming_active">Streaming · PC connected</string>
+    <string name="ctrl_starting">Starting…</string>
+    <string name="waiting_pc">Waiting for PC</string>
+    <string name="pc_connected">PC connected</string>
+    <string name="streaming_fps">Streaming · %1$d fps</string>
+    <string name="display_waiting">Waiting for PC screen…</string>
+    <string name="btn_control">Control phone</string>
+    <string name="btn_screen">Second screen</string>
+
+    <!-- Link strip (landscape layout) -->
+
+    <!-- Misc -->
+    <string name="toast_notification_disabled">Notification permission is required for the streaming service to function</string>
+    <string name="toast_mic_denied">Microphone permission denied; audio streaming disabled.</string>
+    <string name="dialog_permissions_title">Permissions Required</string>
+    <string name="dialog_permissions_message">Camera and notification permissions are required for the streaming service to function. Please enable them in App Settings.</string>
+    <string name="action_settings">Settings</string>
+    <string name="cd_exit_app">Exit App</string>
+    <string name="prompt_screen_overlay">Screen extension needs the "Display over other apps" permission — grant it in system settings, then retry from the PC.</string>
+
+    <!-- Foreground service notification -->
+    <string name="notif_channel_alerts">PhoneLink Alerts</string>
+    <string name="notif_channel_name">Streaming Service</string>
+    <string name="notif_title_streaming">PhoneLink</string>
+    <string name="notif_text_running">Streaming service is running in the background</string>
+</resources>
