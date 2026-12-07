@@ -507,7 +507,7 @@ public sealed class ScreenChannel : IDisposable
             double sx = (double)capW / encW, sy = (double)capH / encH;
 
             using var mft = CreateEncoderMFT();
-            ConfigureEncoder(mft, encW, encH, bitrate);
+            using var outType = ConfigureEncoder(mft, encW, encH, bitrate);
             using var evg = mft.QueryInterface<IMFMediaEventGenerator>();
             bool needInput = false, haveOutput = false;
 
@@ -608,7 +608,7 @@ public sealed class ScreenChannel : IDisposable
                     if (haveOutput)
                     {
                         haveOutput = false;
-                        DrainOutput(mft, evg, ref needInput, ref haveOutput, socket, nowUs);
+                        DrainOutput(mft, evg, ref needInput, ref haveOutput, socket, nowUs, outType);
                     }
                     continue;
                 }
@@ -655,7 +655,7 @@ public sealed class ScreenChannel : IDisposable
                 if (haveOutput)
                 {
                     haveOutput = false;
-                    DrainOutput(mft, evg, ref needInput, ref haveOutput, socket, nowUs);
+                    DrainOutput(mft, evg, ref needInput, ref haveOutput, socket, nowUs, outType);
                 }
             }
 
@@ -665,8 +665,10 @@ public sealed class ScreenChannel : IDisposable
     }
 
     /// <summary>收取编码器输出并逐访问单元发送（drain 循环：HaveOutput 可连续多个）。</summary>
-    void DrainOutput(IMFTransform mft, IMFMediaEventGenerator evg, ref bool needInput, ref bool haveOutput, Socket socket, long nowUs)
+    void DrainOutput(IMFTransform mft, IMFMediaEventGenerator evg, ref bool needInput, ref bool haveOutput,
+        Socket socket, long nowUs, IMFMediaType outType)
     {
+        int streamChanges = 0;
         bool draining = true;
         while (draining && _running && _desired)
         {
@@ -675,6 +677,19 @@ public sealed class ScreenChannel : IDisposable
             Result st = mft.ProcessOutput((ProcessOutputFlags)0, 1, ref ob, out _);
             if (st.Failure)
             {
+                if (st.Code == unchecked((int)0xC00D6D61))   // MF_E_TRANSFORM_STREAM_CHANGE
+                {
+                    // 输出类型被 MFT 变更，必须重设后 ProcessOutput 才会恢复出帧。部分核显
+                    // 硬编 MFT 首次输出必发一次（主流桌面独显编码器不发，所以桌面机从未暴露）；
+                    // 不处理=永不出帧，手机端停在"等待"。重设后立即重试；仍变更则由泵重新
+                    // 事件驱动收敛（重协商可能清空输入队列、重新发 NeedInput）。
+                    if (++streamChanges > 5) throw new IOException("输出格式反复变更（重设无效）");
+                    mft.SetOutputType(0, outType, 0);
+                    OnLog?.Invoke($"副屏: 输出格式变更→重设输出类型（{streamChanges}）");
+                    PumpTransformEvents(evg, ref needInput, ref haveOutput);
+                    draining = true;
+                    continue;
+                }
                 if (st.Code != unchecked((int)0xC00D6D72))   // MF_E_TRANSFORM_NEED_MORE_INPUT 属常态
                     Log.Info($"副屏: ProcessOutput {st.Code:X8}");
                 break;
@@ -744,7 +759,9 @@ public sealed class ScreenChannel : IDisposable
         finally { Marshal.FreeCoTaskMem(buf); }
     }
 
-    void ConfigureEncoder(IMFTransform mft, int w, int h, int bitrateBps)
+    /// <summary>配置编码器（异步解锁+输出先于输入+流消息），返回已设置的输出类型——
+    /// 存活期须覆盖整个编码会话：STREAM_CHANGE 重设输出类型时要用它。</summary>
+    IMFMediaType ConfigureEncoder(IMFTransform mft, int w, int h, int bitrateBps)
     {
         OnLog?.Invoke("副屏: 编码器配置开始");
         // MS H264 Encoder MFT 是异步 MFT：必须解锁后走事件协议（NeedInput/HaveOutput），
@@ -752,7 +769,8 @@ public sealed class ScreenChannel : IDisposable
         try { mft.Attributes?.Set(TransformAttributeKeys.TransformAsyncUnlock, 1u); }
         catch (Exception ex) { OnLog?.Invoke($"副屏: 异步解锁失败 {ex.Message}"); }
         // MS H264 Encoder MFT 怪癖：输出类型必须先于输入类型（输出未定时 SetInputType 抛 TYPE_NOT_SET）
-        using (var outType = MediaFactory.MFCreateMediaType())
+        var outType = MediaFactory.MFCreateMediaType();
+        try
         {
             outType.Set(MediaTypeAttributeKeys.MajorType, MediaTypeGuids.Video);
             outType.Set(MediaTypeAttributeKeys.Subtype, VideoFormatGuids.H264);
@@ -761,8 +779,9 @@ public sealed class ScreenChannel : IDisposable
             outType.Set(MediaTypeAttributeKeys.FrameRate, ((ulong)(uint)TargetFps << 32) | 1u);
             outType.Set(MediaTypeAttributeKeys.InterlaceMode, 2u);
             mft.SetOutputType(0, outType, 0);
-            OnLog?.Invoke("副屏: 输出类型(H264)已设置");
         }
+        catch { outType.Dispose(); throw; }
+        OnLog?.Invoke("副屏: 输出类型(H264)已设置");
         using (var inType = MediaFactory.MFCreateMediaType())
         {
             inType.Set(MediaTypeAttributeKeys.MajorType, MediaTypeGuids.Video);
@@ -775,6 +794,7 @@ public sealed class ScreenChannel : IDisposable
         }
         mft.ProcessMessage(TMessageType.MessageNotifyBeginStreaming, UIntPtr.Zero);
         mft.ProcessMessage(TMessageType.MessageNotifyStartOfStream, UIntPtr.Zero);
+        return outType;
     }
 
     /// <summary>收集一个输出样本的全部字节为一条 Annex-B 访问单元（MF H264 输出即 Annex-B）。</summary>
